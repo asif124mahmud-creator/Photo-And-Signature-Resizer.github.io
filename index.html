@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ফ্রি অনলাইন ছবি ও স্বাক্ষর রিসাইজার</title>
+<meta name="description" content="চাকরি ও ভর্তি আবেদনের ছবি (300×300) ও স্বাক্ষর (300×80) ফ্রিতে রিসাইজ, ক্রপ ও KB কমান।">
+<style>
+:root{--bg:#fff;--tx:#222;--box:#f0f0f0;--ln:#888;--chk:#ccc;--dk:#2c3e50;--bl:#0569ff;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#16191d;--tx:#eee;--box:#242930;--ln:#667;--chk:#3a4048;--dk:#3d5268;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 Arial,"Noto Sans Bengali",sans-serif}
+main{max-width:632px;margin:auto;padding:8px 16px;text-align:center}
+h1{font-size:1.4rem}
+#drop{display:block;background:var(--box);border:1px dashed var(--ln);border-radius:8px;padding:20px;cursor:pointer}
+#drop.over{border-color:var(--bl)}
+#file{position:absolute;opacity:0;width:1px}
+#file:focus+#drop{outline:2px solid var(--bl)}
+#stage{margin:16px 0;min-height:256px;display:flex;align-items:center;justify-content:center;border-radius:6px;background:repeating-conic-gradient(var(--chk) 0 25%,var(--bg) 0 50%) 0 0/12px 12px}
+canvas{max-width:100%;max-height:420px;touch-action:none;cursor:crosshair}
+.row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;margin:12px 0}
+input,select{font:inherit;padding:8px;border:1px solid var(--ln);border-radius:4px;background:var(--bg);color:var(--tx)}
+input[type=number]{width:90px}
+button{font:bold 14px Arial,sans-serif;padding:10px 12px;border:0;border-radius:4px;background:var(--dk);color:#fff;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+.wide{display:block;width:300px;max-width:100%;margin:16px auto}
+#dl{background:var(--bl)}
+#msg{min-height:1.6em;font-weight:bold}
+.ad{min-height:100px;margin:20px 0;display:flex;justify-content:center}
+section{text-align:left;margin:28px 0}
+footer{font-size:14px;padding:16px;text-align:center}
+a{color:inherit}
+</style>
+</head>
+<body>
+<main>
+<h1>ছবি ও স্বাক্ষর রিসাইজার</h1>
+<p>আপনার ছবি কোনো সার্ভারে আপলোড হয় না, সব কাজ আপনার ফোন বা কম্পিউটারেই হয়।</p>
+
+<input type="file" id="file" accept="image/*">
+<label id="drop" for="file">📂 ছবি টেনে আনুন অথবা ক্লিক করুন</label>
+<div id="stage"><canvas id="cv" width="0" height="0"></canvas></div>
+<div id="msg" role="status"></div>
+
+<div class="row">
+<button data-p="300,300,100">ছবি 300×300</button>
+<button data-p="300,80,60">স্বাক্ষর 300×80</button>
+</div>
+<div class="row"><label>Width <input type="number" id="w" min="1" max="6000"></label><label>Height <input type="number" id="h" min="1" max="6000"></label></div>
+<label><input type="checkbox" id="lock"> Lock Aspect Ratio</label>
+<button class="wide need" id="resize">📏 Resize</button>
+<div class="row">
+<button class="need" id="rl">↩ Rotate Left</button><button class="need" id="rr">↪ Rotate Right</button>
+<button class="need" id="fx">🔄 Flip X</button><button class="need" id="fy">🔄 Flip Y</button>
+<button class="need" id="crop">✂ Crop</button><button class="need" id="reset">Reset</button>
+</div>
+<p><small>ক্রপ করতে ছবির ওপর আঙুল বা মাউস টেনে অংশ বাছুন, তারপর Crop চাপুন।</small></p>
+<div class="row"><label>Select File Format <select id="fmt"><option value="jpeg">JPEG</option><option value="png">PNG</option><option value="webp">WEBP</option></select></label></div>
+<div class="row"><label>Select File Quality <select id="q"><option value="1">100%</option><option value=".9">90%</option><option value=".8">80%</option><option value=".6">60%</option><option value=".4">40%</option></select></label></div>
+<div class="row"><label>সর্বোচ্চ KB (ঐচ্ছিক) <input type="number" id="kb" min="5"></label></div>
+<button class="wide need" id="dl">💾 Download</button>
+
+<!-- অ্যাড: নিচের div-এর ভেতরে Adsterra ব্যানার কোড বসান -->
+<div class="ad"></div>
+
+<section>
+<h2>কীভাবে ব্যবহার করবেন</h2>
+<ol><li>ছবি বাছুন।</li><li>দরকার হলে ক্রপ করুন।</li><li>রেডিমেড মাপ চাপুন, অথবা নিজের মাপ দিয়ে Resize চাপুন।</li><li>Download চাপুন।</li></ol>
+<h2>সাধারণ প্রশ্ন</h2>
+<details><summary>এটা কি ফ্রি?</summary><p>হ্যাঁ, কোনো অ্যাকাউন্টও লাগে না।</p></details>
+<details><summary>ছবি চ্যাপ্টা দেখালে কী করব?</summary><p>Reset চাপুন, প্রয়োজনীয় অনুপাতে ক্রপ করে তারপর রিসাইজ করুন।</p></details>
+<details><summary>আবেদনের সঠিক মাপ কত?</summary><p>সংশ্লিষ্ট সার্কুলার দেখে মিলিয়ে নিন।</p></details>
+<h2 id="about">About</h2><p>আবেদনকারীদের ছবি ও স্বাক্ষর সহজে ঠিক করার একটি ফ্রি টুল।</p>
+<h2 id="privacy">Privacy Policy</h2><p>আপনার ছবি আমরা সংগ্রহ বা সংরক্ষণ করি না। তবে বিজ্ঞাপন ও পরিসংখ্যান সেবাদাতারা কুকি ব্যবহার করে আপনার ডিভাইস ও ব্রাউজারের তথ্য নিতে পারে।</p>
+<h2 id="contact">Contact</h2><p>সমস্যা বা পরামর্শ: <a href="mailto:you@example.com">you@example.com</a></p>
+</section>
+</main>
+<footer><a href="#about">About</a> | <a href="#privacy">Privacy Policy</a> | <a href="#contact">Contact</a></footer>
+<script>
+const $=id=>document.getElementById(id),cv=$('cv'),cx=cv.getContext('2d');
+let orig,img,sel,start;
+const say=t=>$('msg').textContent=t;
+const need=on=>document.querySelectorAll('.need,[data-p]').forEach(b=>b.disabled=!on);
+need(false);
+function make(w,h,draw){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'));return c}
+function show(c){img=c;sel=null;cv.width=c.width;cv.height=c.height;paint();$('w').value=c.width;$('h').value=c.height;say(c.width+'×'+c.height+' পিক্সেল')}
+function paint(){cx.clearRect(0,0,cv.width,cv.height);cx.drawImage(img,0,0);if(sel){cx.strokeStyle='#0569ff';cx.lineWidth=Math.max(2,cv.width/200);cx.strokeRect(...sel)}}
+function load(f){
+ if(!f||!f.type.startsWith('image/'))return say('শুধু ছবি ফাইল দিন।');
+ if(f.size>15e6)return say('ফাইলটি 15 MB-র চেয়ে বড়। ছোট ছবি দিন।');
+ const i=new Image(),u=URL.createObjectURL(f);
+ i.onload=()=>{const s=Math.min(1,4000/Math.max(i.width,i.height));orig=make(Math.round(i.width*s),Math.round(i.height*s),g=>g.drawImage(i,0,0,g.canvas.width,g.canvas.height));URL.revokeObjectURL(u);need(true);show(orig)};
+ i.onerror=()=>say('ছবিটি খোলা গেল না। JPG বা PNG দিন।');
+ i.src=u;
+}
+$('file').onchange=e=>{load(e.target.files[0]);e.target.value=''};
+const d=$('drop');
+d.ondragover=e=>{e.preventDefault();d.classList.add('over')};
+d.ondragleave=()=>d.classList.remove('over');
+d.ondrop=e=>{e.preventDefault();d.classList.remove('over');load(e.dataTransfer.files[0])};
+function resize(w,h){
+ if(!(w>=1&&h>=1&&w<=6000&&h<=6000))return say('1 থেকে 6000-এর মধ্যে মাপ দিন।');
+ const up=w>img.width||h>img.height;
+ show(make(w,h,g=>{g.imageSmoothingQuality='high';g.drawImage(img,0,0,w,h)}));
+ if(up)say(w+'×'+h+': ছবি বড় করা হয়েছে, ঝাপসা হতে পারে।');
+}
+$('resize').onclick=()=>resize(+$('w').value,+$('h').value);
+$('w').oninput=()=>{if($('lock').checked&&img)$('h').value=Math.round($('w').value*img.height/img.width)};
+$('h').oninput=()=>{if($('lock').checked&&img)$('w').value=Math.round($('h').value*img.width/img.height)};
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{
+ const[w,h,k]=b.dataset.p.split(',').map(Number),r=w/h;
+ let sw=img.width,sh=img.height;
+ if(sw/sh>r)sw=Math.round(sh*r);else sh=Math.round(sw/r);
+ img=make(sw,sh,g=>g.drawImage(img,(sw-img.width)/2,(sh-img.height)/2));
+ $('kb').value=k;$('fmt').value='jpeg';resize(w,h);
+});
+function turn(dir){show(make(img.height,img.width,g=>{g.translate(g.canvas.width/2,g.canvas.height/2);g.rotate(dir*Math.PI/2);g.drawImage(img,-img.width/2,-img.height/2)}))}
+function flip(x,y){show(make(img.width,img.height,g=>{g.translate(x<0?img.width:0,y<0?img.height:0);g.scale(x,y);g.drawImage(img,0,0)}))}
+$('rl').onclick=()=>turn(-1);$('rr').onclick=()=>turn(1);
+$('fx').onclick=()=>flip(-1,1);$('fy').onclick=()=>flip(1,-1);
+$('reset').onclick=()=>show(orig);
+const pos=e=>{const r=cv.getBoundingClientRect(),c=(v,m)=>Math.max(0,Math.min(m,Math.round(v)));return[c((e.clientX-r.left)*cv.width/r.width,cv.width),c((e.clientY-r.top)*cv.height/r.height,cv.height)]};
+cv.onpointerdown=e=>{if(!img)return;start=pos(e);cv.setPointerCapture(e.pointerId)};
+cv.onpointermove=e=>{if(!start)return;const[x,y]=pos(e);sel=[Math.min(x,start[0]),Math.min(y,start[1]),Math.abs(x-start[0]),Math.abs(y-start[1])];paint()};
+cv.onpointerup=cv.onpointercancel=()=>start=null;
+$('crop').onclick=()=>{
+ if(!sel||sel[2]<5||sel[3]<5)return say('আগে ছবির ওপর টেনে অংশ বাছুন।');
+ const[x,y,w,h]=sel;show(make(w,h,g=>g.drawImage(img,-x,-y)));
+};
+$('dl').onclick=async()=>{
+ const f=$('fmt').value,type='image/'+f,max=$('kb').value*1024;
+ const out=make(img.width,img.height,g=>{if(f==='jpeg'){g.fillStyle='#fff';g.fillRect(0,0,img.width,img.height)}g.drawImage(img,0,0)});
+ const blob=q=>new Promise(r=>out.toBlob(r,type,q));
+ let q=+$('q').value,b=await blob(q);
+ while(max&&b.size>max&&f!=='png'&&q>.1){q-=.05;b=await blob(q)}
+ const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='resized.'+(b.type.split('/')[1].replace('jpeg','jpg'));a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+ const kb=(b.size/1024).toFixed(1);
+ say(max&&b.size>max?'ফাইল '+kb+' KB, সীমার চেয়ে বড়। মাপ কমান বা JPEG বাছুন।':'ডাউনলোড হয়েছে: '+kb+' KB');
+};
+</script>
+</body>
+</html>
